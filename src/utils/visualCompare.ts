@@ -40,14 +40,17 @@ type ResolvedOptions = Required<
 >;
 
 function resolveOptions(options: VisualCompareOptions): ResolvedOptions {
+  const isCi = Boolean(process.env.CI);
+  const defaultMaxDiffPixelRatio = isCi ? 0.025 : 0.001;
+
   return {
     threshold: options.threshold ?? 0.1,
 
     // IMPORTANT: disabled by default as requested
     maxDiffPixels: options.maxDiffPixels ?? -1,
 
-    // keep ratio gate enabled by default (tune as needed)
-    maxDiffPixelRatio: options.maxDiffPixelRatio ?? 0.001,
+    // Use higher tolerance in CI for Linux font/anti-aliasing differences unless overridden
+    maxDiffPixelRatio: options.maxDiffPixelRatio ?? defaultMaxDiffPixelRatio,
 
     maxSizeDiffPixels: options.maxSizeDiffPixels ?? 0,
     includeAA: options.includeAA ?? false,
