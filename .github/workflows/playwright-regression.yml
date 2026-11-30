@@ -46,4 +46,4 @@ jobs:
           path: |
             screenshots/visual/
             test-results/
-            retention-days: 14
+          retention-days: 14
