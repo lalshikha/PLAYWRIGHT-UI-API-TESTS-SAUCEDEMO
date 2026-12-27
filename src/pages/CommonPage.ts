@@ -1,5 +1,6 @@
-import { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import BasePage from './BasePage';
+import { L } from '../config/config_locators';
 import { asLocatorKey } from '../utils/asLocatorKey';
 
 function ensurePng(name: string): string {
@@ -7,9 +8,12 @@ function ensurePng(name: string): string {
 }
 
 export default class CommonPage extends BasePage {
+  constructor(page: Page) {
+    super(page, L);
+  }
+
   async assertVisualPage(pageName: string): Promise<void> {
-    const key = pageName.trim().toLowerCase();
-    const snapshot = ensurePng(`pageUnderTest_${key}`);
+    const snapshot = ensurePng(`pageUnderTest_${pageName.trim().toLowerCase()}`);
     await this.assertPageScreenshot(snapshot);
   }
 
@@ -17,7 +21,6 @@ export default class CommonPage extends BasePage {
     const locatorKey = asLocatorKey(locatorKeyText);
     const snapshot = ensurePng(`elementUnderTest_${String(locatorKey).toLowerCase()}`);
     const locator: Locator = await this.getWorkingLocatorByKey(locatorKey);
-
     await this.assertElementScreenshot(locator, snapshot);
   }
 }

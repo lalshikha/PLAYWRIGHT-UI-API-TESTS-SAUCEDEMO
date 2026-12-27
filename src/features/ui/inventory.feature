@@ -25,7 +25,13 @@ Feature: UI Inventory Functionality
     And "inventory_addToCartButton" should be visible
 
   @TCId-Inv004
-  Scenario: Verify second product is bike light with non-clickable price
+  Scenario: Verify second product is Sauce Labs Bike Light with non-clickable price
     Then "inventory_bikeLightTitleLink" text should be "Sauce Labs Bike Light"
     And "inventory_bikeLightPrice" should not be clickable
     And "inventory_bikeLightAddToCart" should be clickable
+
+  @TCId-Inv005
+  Scenario: Verify third product is Sauce Labs Bolt T-Shirt with non-clickable price
+    Then "inventory_boltTShirtTitleLink" text should be "Sauce Labs Bolt T-Shirt"
+    And "inventory_boltTShirtPrice" should not be clickable
+    And "inventory_boltTShirtAddToCart" should be clickable

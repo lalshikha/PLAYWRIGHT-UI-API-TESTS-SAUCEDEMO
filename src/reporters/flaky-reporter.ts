@@ -36,6 +36,9 @@ class RetryInsightReporter implements Reporter {
       .map(test => this.toEntry(test))
       .sort((a, b) => a.fullTitle.localeCompare(b.fullTitle));
 
+    const passed = all.filter(t => t.outcome === 'expected');
+    const failed = all.filter(t => t.outcome === 'unexpected');
+    const skipped = all.filter(t => t.outcome === 'skipped');
     const retried = all.filter(t => t.retriesUsed > 0);
     const flaky = all.filter(t => t.outcome === 'flaky');
     const failedAfterRetries = all.filter(
@@ -57,7 +60,13 @@ class RetryInsightReporter implements Reporter {
       failedAfterRetries
     );
 
-    console.log('');
+    console.log('--------------------------------');
+    console.log(`Total tests: ${all.length}`);
+    console.log(`Passed tests: ${passed.length}`);
+    console.log(`Failed tests: ${failed.length}`);
+    if (skipped.length > 0) {
+      console.log(`Skipped tests: ${skipped.length}`);
+    }
     console.log(`Retried tests: ${retried.length}`);
     console.log(`Flaky tests: ${flaky.length}`);
     console.log(`Failed after retries: ${failedAfterRetries.length}`);
@@ -66,7 +75,8 @@ class RetryInsightReporter implements Reporter {
     );
     console.log(
       `Artifacts written: ${path.join(outDir, 'retried-tests.md')}, ${path.join(outDir, 'flaky-tests.md')}, ${path.join(outDir, 'failed-after-retries.md')}`
-    );
+    );    
+    console.log('--------------------------------');
   }
 
   private keyOf(test: TestCase): string {
