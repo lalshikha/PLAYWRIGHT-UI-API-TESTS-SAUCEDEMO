@@ -86,10 +86,12 @@ export default abstract class BasePage {
   }
 
   /** Returns the primary locator only. */
-  protected getByKey(key: LocatorKey): Locator {
-    const [primary] = this.getLocatorCandidates(key);
-    return this.resolveRawLocator(primary);
-  }
+protected getByKey(key: LocatorKey): Locator {
+  const candidates = this.getLocatorCandidates(key).map((raw) =>
+    this.resolveRawLocator(raw)
+  );
+  return candidates.reduce((acc, next) => acc.or(next));
+}
 
   /**
    * Use in steps when you want a Locator without exposing selectors.

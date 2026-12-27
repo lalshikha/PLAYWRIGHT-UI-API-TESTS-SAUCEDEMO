@@ -22,7 +22,7 @@ jobs:
         run: npx bddgen
 
       - name: Run Playwright tests
-        run: npx playwright test --project=storage-state-setup --project=chromium
+        run: npx playwright test --project=storage-state-setup --project=chromium-generated --project=chromium
 
       - name: Verify JSON report exists
         if: ${{ !cancelled() }}

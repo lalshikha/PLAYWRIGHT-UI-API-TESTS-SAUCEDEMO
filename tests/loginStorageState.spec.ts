@@ -1,13 +1,25 @@
+import fs from 'fs';
+import path from 'path';
 import { test } from '@playwright/test';
 
-test('Login with storage state', async ({ page }) => {
-    await page.goto('https://www.saucedemo.com/');
-    await page.locator('[data-test="username"]').fill('standard_user');
-    await page.locator('[data-test="password"]').fill('secret_sauce');
-    await page.locator('[data-test="login-button"]').click();
-    await page.waitForURL('**/inventory.html');
+const storageStatePath = path.resolve(
+  process.cwd(),
+  process.env.STORAGE_STATE_PATH || './src/test-data/storageState.json'
+);
 
-    await page.context().storageState({
-        path: 'src/test-data/storageState.json',
-    });
+test('Login with storage state', async ({ page }) => {
+  const appUrl = process.env.APP_URL || 'https://www.saucedemo.com/';
+  const username = process.env.SAUCE_USERNAME || 'standard_user';
+  const password = process.env.SAUCE_PASSWORD || 'secret_sauce';
+
+  await page.goto(appUrl);
+  await page.locator('[data-test="username"]').fill(username);
+  await page.locator('[data-test="password"]').fill(password);
+  await page.locator('[data-test="login-button"]').click();
+  await page.waitForURL('**/inventory.html');
+
+  fs.mkdirSync(path.dirname(storageStatePath), { recursive: true });
+  await page.context().storageState({
+    path: storageStatePath,
+  });
 });

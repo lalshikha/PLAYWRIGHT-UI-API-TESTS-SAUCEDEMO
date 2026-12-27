@@ -29,11 +29,15 @@ AfterAll(async ({ $workerInfo }) => {
   logger.info(`=== AfterAll | worker ${$workerInfo.workerIndex} finished ===`);
 });
 
-Before(async ({ page, $testInfo, $tags }) => {
+// Runs for ALL scenarios (UI + API) without requesting `page` (never launches a browser for @api tests)
+Before(async ({ $testInfo, $tags }) => {
   logger.info(`=== Before Scenario === ${$testInfo.title}`);
   logger.info(`Tags: ${($tags ?? []).join(', ') || 'No tags'}`);
+});
 
-  page.on('console', msg => {
+// Runs ONLY for @ui scenarios so browser listeners attach without affecting pure @api tests
+Before({ tags: '@ui' }, async ({ page }) => {
+  page.on('console', (msg) => {
     const type = msg.type();
     const text = msg.text();
 
@@ -52,23 +56,26 @@ Before(async ({ page, $testInfo, $tags }) => {
     }
   });
 
-  page.on('pageerror', error => {
+  page.on('pageerror', (error) => {
     logger.error(`[PageError] ${error.message}`);
   });
 });
 
-After(async ({ page, $testInfo, $tags }) => {
-  const failed = $testInfo.status !== $testInfo.expectedStatus;
-
+// Runs for ALL scenarios (UI + API) without launching a browser
+After(async ({ $testInfo, $tags }) => {
   logger.info(`=== After Scenario === ${$testInfo.title}`);
   logger.info(`Status: ${$testInfo.status}`);
   logger.info(`Tags: ${($tags ?? []).join(', ') || 'No tags'}`);
+});
 
+// Captures full-page failure screenshot ONLY for @ui scenarios with collision-safe naming
+After({ tags: '@ui' }, async ({ page, $testInfo }) => {
+  const failed = $testInfo.status !== $testInfo.expectedStatus;
   if (!failed) return;
 
   ensureDir(HOOKS_ARTIFACTS_DIR);
 
-  const fileName = `${safeFileName($testInfo.title)}.png`;
+  const fileName = `${safeFileName($testInfo.project.name)}_${safeFileName($testInfo.title)}_w${$testInfo.workerIndex}_r${$testInfo.retry}.png`;
   const screenshotPath = path.join(HOOKS_ARTIFACTS_DIR, fileName);
 
   try {

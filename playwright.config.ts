@@ -11,10 +11,10 @@ console.log(`Loaded environment variables from ${envFile}`);
 const RETRIES = Number(process.env.PW_RETRIES ?? (process.env.CI ? 1 : 0));
 const storageStatePath = path.resolve(
   process.cwd(),
-  process.env.STORAGE_STATE_PATH || './src/test-data/storageState.json',
+  process.env.STORAGE_STATE_PATH || './src/test-data/storageState.json'
 );
 
-const testDir = defineBddConfig({
+const bddTestDir = defineBddConfig({
   features: ['src/features/**/*.feature'],
   steps: [
     'src/fixtures/Fixtures.ts',
@@ -26,7 +26,7 @@ const testDir = defineBddConfig({
 });
 
 export default defineConfig({
-  testDir,
+  testDir: bddTestDir,
   timeout: 30 * 1000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
@@ -49,14 +49,24 @@ export default defineConfig({
     {
       name: 'storage-state-setup',
       testDir: path.resolve(process.cwd(), 'tests'),
-      // testMatch: '**/loginStorageState.spec.ts',
-      testMatch: ['.features-gen/**/*.spec.ts', 'tests/loginStorageState.spec.ts'],
+      testMatch: /loginStorageState\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     {
       name: 'chromium',
+      testDir: bddTestDir,
       dependencies: ['storage-state-setup'],
-      testIgnore: '**/loginStorageState.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: storageStatePath,
+      },
+    },
+    {
+      name: 'chromium-generated',
+      testDir: path.resolve(process.cwd(), 'tests'),
+      testMatch: /generated-.*\.spec\.ts/,
+      testIgnore: /loginStorageState\.spec\.ts/,
+      dependencies: ['storage-state-setup'],
       use: {
         ...devices['Desktop Chrome'],
         storageState: storageStatePath,

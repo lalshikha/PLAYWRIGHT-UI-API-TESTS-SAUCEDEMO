@@ -8,6 +8,10 @@ logs/
 # generated BDD specs
 .features-gen/
 
+# Playwright auth state (generated at runtime)
+src/test-data/storageState.json
+.auth/
+
 # Playwright artifacts
 playwright-report/
 test-results/
