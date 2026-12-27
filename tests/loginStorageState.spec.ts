@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 const storageStatePath = path.resolve(
   process.cwd(),
@@ -12,7 +12,9 @@ test('Login with storage state', async ({ page }) => {
   const username = process.env.SAUCE_USERNAME || 'standard_user';
   const password = process.env.SAUCE_PASSWORD || 'secret_sauce';
 
-  await page.goto(appUrl);
+  await page.goto(appUrl, { waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await expect(page.locator('[data-test="username"]')).toBeVisible();
+
   await page.locator('[data-test="username"]').fill(username);
   await page.locator('[data-test="password"]').fill(password);
   await page.locator('[data-test="login-button"]').click();

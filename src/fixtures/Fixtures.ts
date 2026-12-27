@@ -58,10 +58,19 @@ function getFeatureBaseNameFromGeneratedSpec(testInfo: TestInfo): string {
 }
 
 function loadFeatureJson(env: string, featureBaseName: string): Record<string, any> {
-  const filePath = path.resolve(process.cwd(), 'src', 'test-data', env, `${featureBaseName}.json`);
-  if (!fs.existsSync(filePath)) throw new Error(`Test-data file not found: ${filePath}`);
-  return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+  const envFilePath = path.resolve(process.cwd(), 'src', 'test-data', env, `${featureBaseName}.json`);
+  if (fs.existsSync(envFilePath)) {
+    return JSON.parse(fs.readFileSync(envFilePath, 'utf-8'));
+  }
+
+  const fallbackPath = path.resolve(process.cwd(), 'src', 'test-data', 'dev', `${featureBaseName}.json`);
+  if (fs.existsSync(fallbackPath)) {
+    return JSON.parse(fs.readFileSync(fallbackPath, 'utf-8'));
+  }
+
+  throw new Error(`Test-data file not found: ${envFilePath} (or fallback ${fallbackPath})`);
 }
+
 
 // Exported custom test instance (required for playwright-bdd importTestFrom). [web:85]
 export const test = base.extend<AppFixtures>({
